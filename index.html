@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Forensic Fingerprint Red Converter</title>
+
+<style>
+body{
+    background:#0b0b0b;
+    color:#ffffff;
+    font-family:Arial, Helvetica, sans-serif;
+    text-align:center;
+    padding:20px;
+}
+h1{ color:#ff2a2a; }
+.container{
+    max-width:600px;
+    margin:auto;
+    background:#151515;
+    padding:20px;
+    border-radius:10px;
+    box-shadow:0 0 20px red;
+}
+input[type="file"]{ margin-top:15px; }
+label{ display:block; margin-top:20px; }
+input[type="range"]{ width:80%; }
+canvas{
+    margin-top:20px;
+    max-width:100%;
+    border:2px solid red;
+    box-shadow:0 0 15px red;
+}
+.footer{
+    margin-top:15px;
+    font-size:13px;
+    color:#aaa;
+}
+</style>
+</head>
+
+<body>
+<div class="container">
+    <h1>Forensic Fingerprint Analyzer</h1>
+    <p>Educational / College Project (Study Purpose Only)</p>
+
+    <input type="file" id="upload" accept="image/*">
+    <label>Red Intensity Control</label>
+    <input type="range" id="intensity" min="80" max="255" value="180">
+    <canvas id="canvas"></canvas>
+
+    <div class="footer">
+        No biometric data stored • Local image processing only
+    </div>
+</div>
+
+<script>
+const upload = document.getElementById("upload");
+const canvas = document.getElementById("canvas");
+const ctx = canvas.getContext("2d");
+const intensity = document.getElementById("intensity");
+let img = new Image();
+
+upload.addEventListener("change", () => {
+    const file = upload.files[0];
+    if(!file) return;
+    const reader = new FileReader();
+    reader.onload = e => img.src = e.target.result;
+    reader.readAsDataURL(file);
+});
+
+img.onload = () => {
+    canvas.width = img.width;
+    canvas.height = img.height;
+    applyEffect();
+};
+
+intensity.addEventListener("input", applyEffect);
+
+function applyEffect(){
+    ctx.drawImage(img, 0, 0);
+    let imageData = ctx.getImageData(0,0,canvas.width,canvas.height);
+    let data = imageData.data;
+
+    for(let i=0;i<data.length;i+=4){
+        let gray = (data[i] + data[i+1] + data[i+2]) / 3;
+        data[i]   = intensity.value;
+        data[i+1] = gray * 0.15;
+        data[i+2] = gray * 0.15;
+    }
+    ctx.putImageData(imageData,0,0);
+}
+</script>
+</body>
+</html>
